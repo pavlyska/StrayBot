@@ -1,0 +1,11 @@
+.env
+.env.*
+**/.env*
+*.zip
+*.md
+**/*_test.go
+*_test.go
+.git
+*.exe
+*.png
+*.log
