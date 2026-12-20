@@ -87,7 +87,7 @@ func main() {
 		}
 		desired = append(desired, cmd)
 	}
-	must(syncCommands(b.S, b.S.State.User.ID, os.Getenv("DISCORD_GUILD_ID"), desired))
+	must(syncCommands(ctx, b.S, b.R, b.S.State.User.ID, os.Getenv("DISCORD_GUILD_ID"), desired))
 	log.Println("Stray online")
 	go market.Settle(ctx, b)
 	hunt.Run(ctx, b)

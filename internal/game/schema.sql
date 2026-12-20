@@ -11,6 +11,9 @@ CREATE TABLE IF NOT EXISTS cats (
 );
 CREATE INDEX IF NOT EXISTS by_owner ON cats(owner_id,id);
 CREATE INDEX IF NOT EXISTS away ON cats(away_until);
+CREATE INDEX IF NOT EXISTS stray_expiring_cats ON cats(expires) WHERE owner_id IS NULL;
+CREATE INDEX IF NOT EXISTS stray_top_pets ON cats(pets DESC,id) WHERE pets>0;
+CREATE INDEX IF NOT EXISTS stray_next_spawn ON colonies(next_spawn);
 CREATE TABLE IF NOT EXISTS attempts (
  cat bigint REFERENCES cats ON DELETE CASCADE, player text, PRIMARY KEY(cat,player)
 );
@@ -57,6 +60,7 @@ CREATE TABLE IF NOT EXISTS lots(
  CHECK ((cat IS NULL)<>(item IS NULL))
 );
 CREATE UNIQUE INDEX IF NOT EXISTS listed_cat ON lots(cat) WHERE NOT closed;
+CREATE INDEX IF NOT EXISTS stray_due_lots ON lots(ends) WHERE NOT closed;
 CREATE TABLE IF NOT EXISTS stars(uid text, lot bigint REFERENCES lots ON DELETE CASCADE, PRIMARY KEY(uid,lot));
 CREATE TABLE IF NOT EXISTS trips_out(id bigserial PRIMARY KEY, uid text, team bigint[] NOT NULL, zone int, ends timestamptz, claimed boolean DEFAULT false);
 CREATE INDEX IF NOT EXISTS pending_trips ON trips_out(uid) WHERE NOT claimed;

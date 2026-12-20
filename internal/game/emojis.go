@@ -63,7 +63,7 @@ func (r *installReport) run(ctx context.Context, s emojiAPI, guild string) error
 	}
 	return firstErr
 }
-func installEmojis(s *d.Session, i *d.InteractionCreate, t Text) {
+func installEmojis(s *d.Session, i *d.InteractionCreate, t Text, acked *bool) {
 	respond := func(msg string) {
 		if err := s.InteractionRespond(i.Interaction, &d.InteractionResponse{Type: d.InteractionResponseChannelMessageWithSource, Data: &d.InteractionResponseData{Content: msg, Flags: d.MessageFlagsEphemeral}}); err != nil {
 			log.Print("sc: response failed")
@@ -82,6 +82,7 @@ func installEmojis(s *d.Session, i *d.InteractionCreate, t Text) {
 		log.Print("sc: acknowledgment failed")
 		return
 	}
+	*acked = true
 	ctx, cancel := context.WithTimeout(context.Background(), 12*time.Minute)
 	defer cancel()
 	var report installReport
@@ -94,7 +95,7 @@ func installEmojis(s *d.Session, i *d.InteractionCreate, t Text) {
 		msg = ""
 	}
 	if err != nil {
-		log.Printf("sc: guild %s: %v", i.GuildID, err)
+		Report("sc guild "+i.GuildID, err)
 		msg = strings.TrimSpace(msg + "\n" + t["sc.failed"])
 	}
 	if _, err = s.InteractionResponseEdit(i.Interaction, reply); err != nil {

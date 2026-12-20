@@ -25,9 +25,12 @@ func Handle(a *game.Action) game.Result {
 	var lines []string
 	switch a.Action {
 	case "profile":
-		var fish, gems, streak, title int64
-		a.One("SELECT fish,gems,streak,title FROM players WHERE uid=$1", v)(&fish, &gems, &streak, &title)
-		return a.Note("wallet", v, t.At("awards", int(title)), fish, gems, streak, a.Int("SELECT count(*) FROM cats WHERE owner_id=$1", v), a.Int("SELECT count(*) FROM likes WHERE uid=$1", v))
+		var fish, gems, streak, title, cats, likes int64
+		a.One(`SELECT fish,gems,streak,title,
+		 (SELECT count(*) FROM cats WHERE owner_id=$1),
+		 (SELECT count(*) FROM likes WHERE uid=$1)
+		 FROM players WHERE uid=$1`, v)(&fish, &gems, &streak, &title, &cats, &likes)
+		return a.Note("wallet", v, t.At("awards", int(title)), fish, gems, streak, cats, likes)
 	case "daily":
 		var streak int64
 		a.One(`UPDATE players SET streak=CASE WHEN daily_at::date=current_date-1 THEN streak+1 ELSE 1 END,daily_at=now()
@@ -64,12 +67,13 @@ func Handle(a *game.Action) game.Result {
 		bit := 1 << (item - 1)
 		a.Exec("UPDATE players SET room=CASE WHEN room & $2 <>0 THEN room # $2 ELSE (room & $3) | $2 END WHERE uid=$1", u, bit, map[bool]int{true: ^48, false: -1}[item <= 6])
 	case "home":
-		room := a.Int("SELECT room FROM players WHERE uid=$1", v)
+		var room, likes int64
+		a.One("SELECT room,(SELECT count(*) FROM likes WHERE uid=$1) FROM players WHERE uid=$1", v)(&room, &likes)
 		var cats []art.Sprite
 		for _, r := range a.Rows("SELECT seed,hat FROM cats WHERE owner_id=$1 ORDER BY id DESC LIMIT 3", v) {
 			cats = append(cats, art.Sprite{Seed: r[0].(int64), Hat: int(r[1].(int32))})
 		}
-		return Scene(a.Note("house", v, a.Int("SELECT count(*) FROM likes WHERE uid=$1", v)), art.Scene(int(room), 0, cats))
+		return Scene(a.Note("house", v, likes), art.Scene(int(room), 0, cats))
 	case "like":
 		a.Require(v != u && a.Exec("INSERT INTO likes SELECT uid,$2 FROM players WHERE uid=$1 ON CONFLICT DO NOTHING", v, u) == 1, "repeat")
 	case "dex", "achievements", "quests":
@@ -80,13 +84,18 @@ func Handle(a *game.Action) game.Result {
 func progress(a *game.Action) game.Result {
 	u, t := a.User, a.T
 	var lines []string
+	earned := map[int]bool{}
+	if a.Action != "quests" {
+		for _, row := range a.Rows("SELECT badge FROM awards WHERE uid=$1", u) {
+			earned[int(row[0].(int32))] = true
+		}
+	}
 	award := func(i int, ok bool, label string) {
 		icon := "▫️"
-		if ok && a.Exec("INSERT INTO awards VALUES($1,$2) ON CONFLICT DO NOTHING", u, i) > 0 {
-			a.Pay(u, -50, -1)
-			a.Exec("UPDATE players SET title=$2 WHERE uid=$1", u, i)
+		if ok && !earned[i] && a.Exec("INSERT INTO awards VALUES($1,$2) ON CONFLICT DO NOTHING", u, i) > 0 {
+			a.Exec("UPDATE players SET fish=fish+50,gems=gems+1,title=$2 WHERE uid=$1", u, i)
 			icon = "🎁 +50 🐟 +1 💎"
-		} else if a.Int("SELECT count(*) FROM awards WHERE uid=$1 AND badge=$2", u, i) > 0 {
+		} else if ok || earned[i] {
 			icon = "✅"
 		}
 		lines = append(lines, icon+" "+label+" · "+t.At("awards", i))
@@ -106,13 +115,19 @@ func progress(a *game.Action) game.Result {
 	case "achievements":
 		var total, trips, pets, kids int64
 		a.One("SELECT count(*),coalesce(sum(trips),0),coalesce(sum(pets),0),count(mother) FROM cats WHERE owner_id=$1", u)(&total, &trips, &pets, &kids)
-		for i, ok := range []bool{total > 0, total >= 10, trips >= 10, pets >= 10, kids > 0, a.Int("SELECT room FROM players WHERE uid=$1", u) > 0, a.Int("SELECT fish FROM players WHERE uid=$1", u) >= 500, a.Int("SELECT count(*) FROM trips_out WHERE uid=$1 AND claimed", u) > 0} {
+		var decorated, rich, traveled bool
+		a.One("SELECT room>0,fish>=500,EXISTS(SELECT 1 FROM trips_out WHERE uid=$1 AND claimed) FROM players WHERE uid=$1", u)(&decorated, &rich, &traveled)
+		for i, ok := range []bool{total > 0, total >= 10, trips >= 10, pets >= 10, kids > 0, decorated, rich, traveled} {
 			award(i+1, ok, t.At("goals", i))
 		}
 	case "quests":
-		for i, sql := range []string{"SELECT count(*) FROM ownership WHERE uid=$1 AND rev=0 AND acquired>=current_date", "SELECT count(*) FROM mail WHERE sender=$1 AND amount=0 AND deliver>=current_date", "SELECT count(*) FROM trips_out WHERE uid=$1 AND claimed AND ends>=current_date"} {
+		var done [3]bool
+		a.One(`SELECT EXISTS(SELECT 1 FROM ownership WHERE uid=$1 AND rev=0 AND acquired>=current_date),
+		 EXISTS(SELECT 1 FROM mail WHERE sender=$1 AND amount=0 AND deliver>=current_date),
+		 EXISTS(SELECT 1 FROM trips_out WHERE uid=$1 AND claimed AND ends>=current_date)`, u)(&done[0], &done[1], &done[2])
+		for i, complete := range done {
 			icon := "▫️"
-			if a.Int(sql, u) > 0 {
+			if complete {
 				icon = "✅"
 				if a.Exec("INSERT INTO errands VALUES($1,current_date,$2) ON CONFLICT DO NOTHING", u, i) > 0 {
 					a.Pay(u, -30, 0)

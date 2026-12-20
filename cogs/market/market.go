@@ -3,7 +3,6 @@ package market
 import (
 	"context"
 	"fmt"
-	"log"
 	"stray/internal/game"
 	"time"
 )
@@ -111,19 +110,30 @@ func Settle(ctx context.Context, b *game.Bot) {
 			var batch []due
 			for rows.Next() {
 				var l due
-				if rows.Scan(&l.id, &l.u) == nil {
-					batch = append(batch, l)
+				if err := rows.Scan(&l.id, &l.u); err != nil {
+					break
 				}
+				batch = append(batch, l)
 			}
 			rows.Close()
+			if err := rows.Err(); err != nil {
+				game.Report("settlement rows", err)
+			}
 			for _, l := range batch {
-				_, err := game.Run(game.Request{Context: ctx, Bot: b, T: b.EN, Action: "settle", User: l.u}, map[string]string{"lot": fmt.Sprint(l.id)}, Handle)
-				if err != nil {
-					log.Print(err)
+				if ctx.Err() != nil {
+					return
 				}
+				game.Guard("settle lot "+fmt.Sprint(l.id), func() {
+					job, cancel := context.WithTimeout(ctx, 20*time.Second)
+					defer cancel()
+					_, err := game.Run(game.Request{Context: job, Bot: b, T: b.EN, Action: "settle", User: l.u}, map[string]string{"lot": fmt.Sprint(l.id)}, Handle)
+					if err != nil {
+						game.Report("settle lot "+fmt.Sprint(l.id), err)
+					}
+				})
 			}
 		} else if ctx.Err() == nil {
-			log.Print(e)
+			game.Report("list due lots", e)
 		}
 		select {
 		case <-ctx.Done():

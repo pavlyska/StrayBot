@@ -90,12 +90,12 @@ func Run(ctx context.Context, b *game.Bot) {
 		case <-ticker.C:
 			_, err := b.DB.Exec(ctx, "DELETE FROM cats WHERE owner_id IS NULL AND expires<now()")
 			if err != nil {
-				log.Print(err)
+				game.Report("expire encounters", err)
 				continue
 			}
 			rows, err := b.DB.Query(ctx, "UPDATE colonies SET next_spawn=now()+interval '1 minute'*(30+floor(random()*31)) WHERE next_spawn<=now() RETURNING guild,channel,locale")
 			if err != nil {
-				log.Print(err)
+				game.Report("schedule encounters", err)
 				continue
 			}
 			var batch [][3]string
@@ -106,20 +106,24 @@ func Run(ctx context.Context, b *game.Bot) {
 				}
 			}
 			if rows.Err() != nil {
-				log.Print(rows.Err())
+				game.Report("encounter rows", rows.Err())
 			}
 			rows.Close()
 			for _, a := range batch {
 				if ctx.Err() != nil {
 					return
 				}
-				m, e := Spawn(ctx, b, a[0], b.Lang(a[2]))
-				if e == nil {
-					_, e = b.S.ChannelMessageSendComplex(a[1], game.Panel(b.Lang(a[2]), "scout", m))
-				}
-				if e != nil {
-					log.Printf("spawn %s: %v", a[0], e)
-				}
+				game.Guard("spawn "+a[0], func() {
+					job, cancel := context.WithTimeout(ctx, 20*time.Second)
+					defer cancel()
+					m, e := Spawn(job, b, a[0], b.Lang(a[2]))
+					if e == nil {
+						_, e = b.S.ChannelMessageSendComplex(a[1], game.Panel(b.Lang(a[2]), "scout", m), d.WithContext(job))
+					}
+					if e != nil {
+						game.Report("spawn "+a[0], e)
+					}
+				})
 			}
 		}
 	}

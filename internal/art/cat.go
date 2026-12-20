@@ -5,7 +5,6 @@ import (
 	"image"
 	"image/color"
 	"image/draw"
-	"image/png"
 	"math/rand/v2"
 )
 
@@ -238,15 +237,32 @@ func render(seed int64, hat int, cut bool) *image.RGBA {
 func Scale(src image.Image, k int) *image.RGBA {
 	b := src.Bounds()
 	out := image.NewRGBA(image.Rect(0, 0, b.Dx()*k, b.Dy()*k))
-	for y := 0; y < out.Rect.Dy(); y++ {
-		for x := 0; x < out.Rect.Dx(); x++ {
-			out.Set(x, y, src.At(x/k, y/k))
+	if k <= 0 {
+		return out
+	}
+	// Expand each source row once, then duplicate it without per-pixel interface calls.
+	rgba, ok := src.(*image.RGBA)
+	if !ok {
+		rgba = image.NewRGBA(b)
+		draw.Draw(rgba, b, src, b.Min, draw.Src)
+	}
+	for y := 0; y < b.Dy(); y++ {
+		row := out.Pix[y*k*out.Stride:][:out.Stride]
+		for x := 0; x < b.Dx(); x++ {
+			offset := y*rgba.Stride + x*4
+			pixel := rgba.Pix[offset : offset+4]
+			for j := 0; j < k; j++ {
+				copy(row[(x*k+j)*4:], pixel)
+			}
+		}
+		for j := 1; j < k; j++ {
+			copy(out.Pix[(y*k+j)*out.Stride:], row)
 		}
 	}
 	return out
 }
 func PNG(seed int64, hat int) []byte {
 	var b bytes.Buffer
-	_ = png.Encode(&b, Scale(Cat(seed, hat), 8))
+	_ = fastPNG.Encode(&b, Scale(Cat(seed, hat), 8))
 	return b.Bytes()
 }

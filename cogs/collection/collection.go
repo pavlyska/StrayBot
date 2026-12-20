@@ -43,7 +43,11 @@ func Handle(q game.Request) (*d.MessageSend, error) {
 		return game.Msg(t.F("shelf", total), t.F("pages", page+1, (total+2)/3), buttons...), rows.Err()
 	}
 	if q.Action == "hat" {
-		_, e := q.DB.Exec(q, "UPDATE cats SET hat=(hat+1) % (2+(trips>=1)::int+(pets>=3)::int) WHERE id=$1 AND owner_id=$2", q.ID, q.User)
+		_, e := q.DB.Exec(q, `UPDATE cats SET hat=CASE
+		 WHEN hat=0 THEN 1
+		 WHEN hat=1 AND trips>=1 THEN 2
+		 WHEN hat IN (1,2) AND pets>=3 THEN 3
+		 ELSE 0 END WHERE id=$1 AND owner_id=$2`, q.ID, q.User)
 		if e != nil {
 			return nil, e
 		}

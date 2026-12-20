@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"image"
 	"image/draw"
-	"image/png"
 	"math/rand/v2"
 )
 
@@ -105,6 +104,6 @@ func Scene(room, scene int, cats []Sprite) []byte {
 		draw.Draw(im, image.Rect(x, 25, x+64, 89), render(s.Seed, s.Hat, true), image.Point{}, draw.Over)
 	}
 	var b bytes.Buffer
-	_ = png.Encode(&b, Scale(im, 5))
+	_ = fastPNG.Encode(&b, Scale(im, 5))
 	return b.Bytes()
 }

@@ -2,10 +2,7 @@ package game
 
 import (
 	"context"
-	"errors"
 	d "github.com/bwmarrin/discordgo"
-	"github.com/jackc/pgx/v5"
-	"log"
 	"strconv"
 	"strings"
 	"time"
@@ -86,64 +83,64 @@ func edit(m Result) *d.WebhookEdit {
 }
 func (b *Bot) Router(routes map[string]Handler) func(*d.Session, *d.InteractionCreate) {
 	return func(s *d.Session, i *d.InteractionCreate) {
-		if i.Member == nil || i.Member.User == nil {
+		if i == nil || i.Interaction == nil || i.Member == nil || i.Member.User == nil {
 			return
 		}
-		op, id, value := splitEvent(i)
-		if i.Type == d.InteractionApplicationCommand && id == "sc" {
-			installEmojis(s, i, b.Lang(string(i.Locale)))
-			return
-		}
-		if op == "" {
-			return
-		}
-		ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
-		defer cancel()
-		q := Request{Context: ctx, Bot: b, T: b.Lang(string(i.Locale)), User: i.Member.User.ID, Guild: i.GuildID, Channel: i.ChannelID, Event: i, Args: map[string]string{}}
-		if op == "form" || (op == "quantity" && q.User == OwnerID) {
-			response := modal(q.T, id)
-			if op == "quantity" {
-				response = quantityModal(q.T, id)
+		acked := false
+		failed := Guard("interaction "+i.ID, func() {
+			op, id, value := splitEvent(i)
+			if i.Type == d.InteractionApplicationCommand && id == "sc" {
+				installEmojis(s, i, b.Lang(string(i.Locale)), &acked)
+				return
 			}
-			if err := s.InteractionRespond(i.Interaction, response); err != nil {
-				log.Print("Could not open form")
+			if op == "" {
+				return
 			}
-			return
-		}
-		public := op == "open" && (id == "scout" || id == "guest")
-		ack := &d.InteractionResponse{Type: d.InteractionResponseDeferredChannelMessageWithSource, Data: &d.InteractionResponseData{Flags: d.MessageFlagsEphemeral}}
-		if public {
-			ack.Data.Flags = 0
-		} else if i.Message != nil && i.Message.Flags&d.MessageFlagsEphemeral != 0 && i.Message.Flags&d.MessageFlagsIsComponentsV2 != 0 {
-			ack.Type = d.InteractionResponseDeferredMessageUpdate
-			ack.Data = nil
-		}
-		if err := s.InteractionRespond(i.Interaction, ack); err != nil {
-			log.Print("interaction acknowledgement failed")
-			return
-		}
-		if public {
-			lang := "en"
-			if i.GuildLocale != nil {
-				lang = string(*i.GuildLocale)
+			ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+			defer cancel()
+			q := Request{Context: ctx, Bot: b, T: b.Lang(string(i.Locale)), User: i.Member.User.ID, Guild: i.GuildID, Channel: i.ChannelID, Event: i, Args: map[string]string{}}
+			if op == "form" || (op == "quantity" && q.User == OwnerID) {
+				response := modal(q.T, id)
+				if op == "quantity" {
+					response = quantityModal(q.T, id)
+				}
+				if err := s.InteractionRespond(i.Interaction, response); err != nil {
+					Report("open form", err)
+				}
+				return
 			}
-			_ = b.DB.QueryRow(ctx, "SELECT locale FROM colonies WHERE guild=$1", q.Guild).Scan(&lang)
-			q.T = b.Lang(lang)
-		}
-		m, e := q.dispatch(routes, op, id, value)
-		if errors.Is(e, pgx.ErrNoRows) {
-			m = q.Note("missing")
-		} else if e != nil || m == nil {
-			log.Printf("action %s: %v", q.Action, e)
-			m = q.Note("error")
-		}
-		if _, err := s.InteractionResponseEdit(i.Interaction, edit(Panel(q.T, q.Action, m))); err != nil {
-			var rest *d.RESTError
-			if errors.As(err, &rest) && rest.Message != nil {
-				log.Printf("%s: Discord %d %s", q.Action, rest.Message.Code, rest.Message.Message)
-			} else {
-				log.Print("response upload failed for ", q.Action)
+			public := op == "open" && (id == "scout" || id == "guest")
+			ack := &d.InteractionResponse{Type: d.InteractionResponseDeferredChannelMessageWithSource, Data: &d.InteractionResponseData{Flags: d.MessageFlagsEphemeral}}
+			if public {
+				ack.Data.Flags = 0
+			} else if i.Message != nil && i.Message.Flags&d.MessageFlagsEphemeral != 0 && i.Message.Flags&d.MessageFlagsIsComponentsV2 != 0 {
+				ack.Type = d.InteractionResponseDeferredMessageUpdate
+				ack.Data = nil
 			}
+			if err := s.InteractionRespond(i.Interaction, ack); err != nil {
+				Report("interaction acknowledgement", err)
+				return
+			}
+			acked = true
+			if public {
+				lang := "en"
+				if i.GuildLocale != nil {
+					lang = string(*i.GuildLocale)
+				}
+				_ = b.DB.QueryRow(ctx, "SELECT locale FROM colonies WHERE guild=$1", q.Guild).Scan(&lang)
+				q.T = b.Lang(lang)
+			}
+			m, e := q.dispatch(routes, op, id, value)
+			if e != nil || m == nil {
+				m = q.failure(e)
+			}
+			if _, err := s.InteractionResponseEdit(i.Interaction, edit(Panel(q.T, q.Action, m))); err != nil {
+				Report("upload "+q.Action, err)
+				fallbackReply(s, i.Interaction, q.T, true)
+			}
+		})
+		if failed {
+			fallbackReply(s, i.Interaction, b.Lang(string(i.Locale)), acked)
 		}
 	}
 }

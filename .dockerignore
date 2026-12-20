@@ -6,6 +6,7 @@
 **/*_test.go
 *_test.go
 .git
+.codegraph
 *.exe
 *.png
 !assets/menus/*.png

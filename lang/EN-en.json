@@ -1,4 +1,6 @@
 {
+  "replyFailed": "The result could not be displayed. The action may have succeeded. Check /help before trying again.",
+  "timeout": "The server took too long to respond. Check the result in the menu before trying again.",
   "cmd.sc": "Create Stray emojis on this server and download the config",
   "sc.denied": "Only server administrators can run this command.",
   "sc.busy": "An installation is already running on this server.",

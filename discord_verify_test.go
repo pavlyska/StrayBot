@@ -20,7 +20,7 @@ func TestVerifyLiveCommands(t *testing.T) {
 	if e != nil {
 		t.Fatal("Discord user lookup failed")
 	}
-	live, e := s.ApplicationCommands(me.ID, os.Getenv("DISCORD_GUILD_ID"))
+	live, e := s.ApplicationCommands(me.ID, "")
 	if e != nil {
 		t.Fatal("Discord command lookup failed")
 	}
@@ -28,7 +28,7 @@ func TestVerifyLiveCommands(t *testing.T) {
 	for _, c := range live {
 		got[c.Name] = len(c.Options) == 0
 	}
-	names := []string{"help", "setup", "stop", "cats", "scout", "top", "guest"}
+	names := []string{"help", "setup", "stop", "cats", "scout", "top", "guest", "sc"}
 	for _, c := range extra {
 		names = append(names, c.Name)
 	}
