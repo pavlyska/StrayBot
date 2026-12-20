@@ -4,9 +4,12 @@ import (
 	"bytes"
 	"context"
 	"encoding/base64"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"image/png"
+	"io"
+	"net/http"
 	"strings"
 	"testing"
 
@@ -17,6 +20,56 @@ import (
 type fakeGuild struct {
 	emojis []*d.Emoji
 	limit  int
+}
+
+func TestEmojiOwnerGate(t *testing.T) {
+	q := uiFixture(t)
+	q.Event.Locale = d.Russian
+	q.Event.GuildID = q.Guild
+	// Stop the owner at the busy response so no test can upload an emoji.
+	installations.Store(q.Guild, true)
+	defer installations.Delete(q.Guild)
+	s, err := d.New("Bot test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var reply string
+	s.Client = &http.Client{Transport: replyTransport(func(r *http.Request) (*http.Response, error) {
+		if r.Method != http.MethodPost || !strings.HasSuffix(r.URL.Path, "/callback") {
+			t.Fatal("unexpected Discord request")
+		}
+		body, err := io.ReadAll(r.Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		reply = string(body)
+		return &http.Response{StatusCode: 204, Header: http.Header{}, Body: io.NopCloser(strings.NewReader("")), Request: r}, nil
+	})}
+	for _, owner := range []bool{false, true} {
+		id, perms, expected := "42", int64(d.PermissionAdministrator), "sc.denied"
+		if owner {
+			id, perms, expected = OwnerID, 0, "sc.busy"
+		}
+		q.User = id
+		q.Event.Member = &d.Member{User: &d.User{ID: id}, Permissions: perms}
+		components, err := json.Marshal(helpPage(q).Components)
+		if err != nil || strings.Contains(string(components), "open:sc") != owner {
+			t.Fatal("wrong help button visibility")
+		}
+		for _, button := range []bool{false, true} {
+			q.Event.Type = d.InteractionApplicationCommand
+			q.Event.Data = d.ApplicationCommandInteractionData{Name: "sc"}
+			if button {
+				q.Event.Type = d.InteractionMessageComponent
+				q.Event.Data = d.MessageComponentInteractionData{CustomID: "open:sc"}
+			}
+			reply = ""
+			q.Bot.Router(nil)(s, q.Event)
+			if !strings.Contains(reply, q.RU[expected]) {
+				t.Fatalf("owner=%v button=%v: %s", owner, button, reply)
+			}
+		}
+	}
 }
 
 func (g *fakeGuild) GuildEmojis(id string, _ ...d.RequestOption) ([]*d.Emoji, error) {

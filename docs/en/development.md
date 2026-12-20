@@ -23,7 +23,7 @@ Consider a player who selects **Buy** and chooses a top hat.
 | Economy | [economy](../../cogs/economy/economy.go) | Balances, streaks, inventory, homes, and one-time rewards |
 | Marketplace | [market](../../cogs/market/market.go), [social](../../cogs/market/social.go) | Listings, bids, expiration, swaps, ownership changes, and breeding |
 | World | [world](../../cogs/world/world.go), [explore](../../cogs/world/explore.go) | Weather, shelter events, votes, expeditions, and mail |
-| Administration | [admin](../../cogs/admin/admin.go), [owner](../../internal/game/owner.go), [emoji installer](../../internal/game/emojis.go) | Owner-only grants and server-admin emoji installation |
+| Administration | [admin](../../cogs/admin/admin.go), [owner](../../internal/game/owner.go), [emoji installer](../../internal/game/emojis.go) | Owner-only grants and emoji installation |
 
 ## Data and background jobs
 

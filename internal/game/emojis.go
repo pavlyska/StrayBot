@@ -69,7 +69,7 @@ func installEmojis(s *d.Session, i *d.InteractionCreate, t Text, acked *bool) {
 			log.Print("sc: response failed")
 		}
 	}
-	if i.GuildID == "" || i.Member == nil || i.Member.Permissions&d.PermissionAdministrator == 0 {
+	if i.GuildID == "" || i.Member == nil || i.Member.User == nil || i.Member.User.ID != OwnerID {
 		respond(t["sc.denied"])
 		return
 	}

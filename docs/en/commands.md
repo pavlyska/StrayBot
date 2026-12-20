@@ -1,4 +1,4 @@
-# All 51 slash commands
+# All 52 slash commands
 
 [Stray](../../README.md) · [Contents](README.md) · [Русский](../ru/commands.md)
 
@@ -8,7 +8,8 @@ Use commands without arguments. Select values from menus and enter amounts in fo
 
 | Command | Purpose | Usage |
 | --- | --- | --- |
-| `/help` | Learn how to adopt a cat and send it travelling | Choose a section, then an action. |
+| `/help` | About Stray and links | Invite, guides, GitHub, and license. |
+| `/menu` | Game menu | Choose a section, then an action. |
 | `/scout` | Find a stray for everyone on this server | Public encounter. Shared 5-minute cooldown. |
 | `/guest` | Meet a traveller from another server | Requires another player’s visiting cat from a different server. |
 | `/cats` | Open your collection, passports and wardrobe | Use arrows to browse and a name to open the passport. |
@@ -90,7 +91,7 @@ Use commands without arguments. Select values from menus and enter amounts in fo
 
 | Command | Purpose | Usage |
 | --- | --- | --- |
-| `/setup` | Bring strays to this channel every 30–60 minutes | Manage Server. Invoke in the target channel and select a language. |
-| `/stop` | Stop automatic encounters | Manage Server. Manual scouting stays available. |
-| `/sc` | Create Stray emojis on this server and download the config | Administrator. Apply the returned config manually. |
+| `/setup` | Schedule cat encounters every 30–60 minutes | Administrator. Choose the channel and language, then save. |
+| `/stop` | Stop automatic encounters | Administrator. Manual scouting stays available. |
+| `/sc` | Create Stray emojis on this server and download the config | Bot owner only. Apply the returned config manually. |
 | `/admin` | Stray owner controls | OwnerID only. Changes the owner’s own resources. |

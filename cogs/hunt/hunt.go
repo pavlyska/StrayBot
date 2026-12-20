@@ -27,23 +27,12 @@ func Spawn(ctx context.Context, b *game.Bot, guild string, t game.Text) (*d.Mess
 }
 func Handle(q game.Request) (*d.MessageSend, error) {
 	switch q.Action {
-	case "setup", "stop":
-		if q.Event.Member.Permissions&(d.PermissionManageServer|d.PermissionAdministrator) == 0 {
+	case "stop":
+		if q.Event.Member.Permissions&d.PermissionAdministrator == 0 {
 			return q.Note("denied"), nil
 		}
-		if q.Action == "stop" {
-			_, e := q.DB.Exec(q, "DELETE FROM colonies WHERE guild=$1", q.Guild)
-			return q.Note("stopped"), e
-		}
-		l := "en"
-		if q.Event.GuildLocale != nil {
-			l = string(*q.Event.GuildLocale)
-		}
-		if selected := q.Args["language"]; selected == "en" || selected == "ru" {
-			l = selected
-		}
-		_, e := q.DB.Exec(q, "INSERT INTO colonies(guild,channel,locale) VALUES($1,$2,$3) ON CONFLICT(guild) DO UPDATE SET channel=$2,locale=$3,next_spawn=now()", q.Guild, q.Channel, l)
-		return q.Note("ready"), e
+		_, e := q.DB.Exec(q, "DELETE FROM colonies WHERE guild=$1", q.Guild)
+		return q.Note("stopped"), e
 	case "scout":
 		key := "stray:scout:" + q.Guild
 		ok, e := q.R.SetNX(q, key, q.User, 5*time.Minute).Result()

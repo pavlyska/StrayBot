@@ -25,7 +25,7 @@ type draft struct {
 
 var steps = map[string]string{
 	"admin": "grant item cat rank quantity",
-	"setup": "language", "buy": "item", "equip": "cat item", "decorate": "item", "like": "user",
+	"buy":   "item", "equip": "cat item", "decorate": "item", "like": "user",
 	"sell": "asset cat item auction price", "purchase": "lot", "bid": "lot price", "cancel": "lot", "star": "lot",
 	"inspect": "cat", "trade": "user cat other", "breed": "user cat other", "accept": "offer", "decline": "offer",
 	"donate": "price", "vote": "cat", "legend": "number", "expedition": "zone cat second third", "friends": "cat",
@@ -36,7 +36,7 @@ func confirmation(k string) bool {
 	if k == "admin" {
 		return true
 	}
-	return strings.Contains(" setup stop buy equip decorate sell purchase bid cancel trade breed accept decline donate expedition capsule legend postcard ", " "+k+" ")
+	return strings.Contains(" stop buy equip decorate sell purchase bid cancel trade breed accept decline donate expedition capsule legend postcard ", " "+k+" ")
 }
 func newDraft(k string) *draft {
 	return &draft{Action: k, Args: map[string]string{}, Labels: map[string]string{}}
@@ -106,9 +106,6 @@ func amount(data d.ModalSubmitInteractionData) string {
 func (q Request) choices(f *draft, k string) ([]d.SelectMenuOption, error) {
 	var out []d.SelectMenuOption
 	t := q.T
-	if k == "language" {
-		return []d.SelectMenuOption{opt("ru", "🇷🇺 Русский"), opt("en", "🇬🇧 English")}, nil
-	}
 	if k == "asset" {
 		return []d.SelectMenuOption{opt("cat", t["field.cat"]), opt("item", t["field.item"])}, nil
 	}
@@ -214,6 +211,9 @@ func (q Request) choices(f *draft, k string) ([]d.SelectMenuOption, error) {
 	return out, rows.Err()
 }
 func (q Request) show(f *draft) (Result, error) {
+	if f.Action == "stop" && !admin(q) {
+		return q.Note("denied"), nil
+	}
 	if f.Action == "admin" && q.User != OwnerID {
 		return q.Note("ownerOnly"), nil
 	}
@@ -283,7 +283,7 @@ func (q Request) show(f *draft) (Result, error) {
 		controls = append(controls, button("open:"+f.Action, t["ui.reset"], d.SecondaryButton))
 	}
 	if f.Action == "admin" {
-		controls = append(controls, button("open:help", t["ui.menu"], d.SecondaryButton))
+		controls = append(controls, button("open:menu", t["ui.menu"], d.SecondaryButton))
 	} else {
 		controls = append(controls, button(fmt.Sprintf("tab:%d", group(f.Action)), t["ui.menu"], d.SecondaryButton))
 	}
@@ -299,6 +299,12 @@ func (q *Request) advance(op, id, value string) (Result, error) {
 		return nil, e
 	}
 	q.Action = f.Action
+	if f.Action == "setup" {
+		return q.Note("ui.stale"), nil
+	}
+	if f.Action == "stop" && !admin(*q) {
+		return q.Note("denied"), nil
+	}
 	if f.Action == "admin" && q.User != OwnerID {
 		return q.Note("ownerOnly"), nil
 	}

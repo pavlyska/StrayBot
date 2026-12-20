@@ -23,7 +23,7 @@
 | Экономика | [economy](../../cogs/economy/economy.go) | Балансы, серии, инвентарь, дома и однократные награды |
 | Торговля | [market](../../cogs/market/market.go), [social](../../cogs/market/social.go) | Лоты, ставки, завершение торгов, обмен и разведение |
 | Мир | [world](../../cogs/world/world.go), [explore](../../cogs/world/explore.go) | Погода, приют, выборы, экспедиции и почта |
-| Управление | [admin](../../cogs/admin/admin.go), [owner](../../internal/game/owner.go), [установка эмодзи](../../internal/game/emojis.go) | Личная панель владельца и загрузка эмодзи администратором сервера |
+| Управление | [admin](../../cogs/admin/admin.go), [owner](../../internal/game/owner.go), [установка эмодзи](../../internal/game/emojis.go) | Личная панель и установка эмодзи владельцем бота |
 
 ## Данные и фоновые задачи
 

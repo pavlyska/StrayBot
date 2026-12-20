@@ -9,9 +9,6 @@ import (
 
 func Handle(q game.Request) (*d.MessageSend, error) {
 	t := q.T
-	if q.Action == "help" {
-		return game.Msg("🐾 Stray", t["guide"]+"\n\n🐟 /profile • /daily • /quests • /achievements • /dex\n🛍 /shop • /buy • /inventory • /equip • /home • /decorate • /like\n🔄 /trade • /breed • /offers • /accept • /decline • /inspect\n🏷 /market • /sell • /purchase • /bid • /cancel • /star • /favorites • /history\n🧭 /expedition • /return • /album • /friends • /postcard • /mail • /capsule\n🌍 /weather • /shelter • /donate • /vote • /king • /rescue • /news • /legends • /legend"), nil
-	}
 	if q.Action == "cats" || q.Action == "page" {
 		var total int
 		if e := q.DB.QueryRow(q, "SELECT count(*) FROM cats WHERE owner_id=$1", q.User).Scan(&total); e != nil {

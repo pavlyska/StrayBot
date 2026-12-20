@@ -11,7 +11,7 @@ Stray — игра для Discord, которую можно запустить 
 | English | Русский |
 | --- | --- |
 | [Start playing](docs/en/playing.md) | [Как играть](docs/ru/playing.md) |
-| [All 51 commands](docs/en/commands.md) | [Все 51 команда](docs/ru/commands.md) |
+| [All 52 commands](docs/en/commands.md) | [Все 52 команды](docs/ru/commands.md) |
 | [Traits, rarity, and events](docs/en/mechanics.md) | [Характеры, редкость и события](docs/ru/mechanics.md) |
 | [Install and troubleshoot](docs/en/hosting.md) | [Установка и диагностика](docs/ru/hosting.md) |
 | [Deploy with Dokploy](docs/en/dokploy.md) | [Развёртывание в Dokploy](docs/ru/dokploy.md) |

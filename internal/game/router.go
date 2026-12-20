@@ -32,7 +32,7 @@ func (q *Request) dispatch(routes map[string]Handler, op, id, value string) (Res
 	switch op {
 	case "tab":
 		index, _ := strconv.Atoi(id)
-		q.Action = "help"
+		q.Action = "menu"
 		return hub(*q, index), nil
 	case "visit":
 		if id != "home" && id != "profile" {
@@ -50,11 +50,20 @@ func (q *Request) dispatch(routes map[string]Handler, op, id, value string) (Res
 	case "open":
 		q.Action = id
 		if id == "help" {
+			return helpPage(*q), nil
+		}
+		if id == "menu" {
 			return hub(*q, 0), nil
+		}
+		if id == "setup" {
+			return q.openSetup()
 		}
 		if id != "profile" && id != "home" && (steps[id] != "" || confirmation(id)) {
 			return q.show(newDraft(id))
 		}
+	case "setupChannel", "setupLanguage", "setupSave":
+		q.Action = "setup"
+		return q.updateSetup(op, id, value)
 	case "confirm", "pick", "skip", "prev", "more", "amount":
 		m, e := q.advance(op, id, value)
 		if m != nil || e != nil {
@@ -69,7 +78,7 @@ func (q *Request) dispatch(routes map[string]Handler, op, id, value string) (Res
 		return q.Note("invalid"), nil
 	}
 	m, e := h(*q)
-	if e == nil && m != nil && q.Action != "guest" && q.Action != "scout" {
+	if e == nil && m != nil && q.Action != "guest" && q.Action != "scout" && q.Action != "help" {
 		links(*q, m)
 	}
 	return m, e
@@ -89,7 +98,7 @@ func (b *Bot) Router(routes map[string]Handler) func(*d.Session, *d.InteractionC
 		acked := false
 		failed := Guard("interaction "+i.ID, func() {
 			op, id, value := splitEvent(i)
-			if i.Type == d.InteractionApplicationCommand && id == "sc" {
+			if op == "open" && id == "sc" {
 				installEmojis(s, i, b.Lang(string(i.Locale)), &acked)
 				return
 			}

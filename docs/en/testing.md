@@ -34,7 +34,7 @@ Use the same machine and similar load to compare benchmark runs. Compare time pe
 
 | Action | Expected result |
 | --- | --- |
-| Open `/help` in each language and switch sections | Localized labels, correct banner, no raw emoji identifiers |
+| Open `/menu` in each language and switch sections | Localized labels, correct banner, no raw emoji identifiers |
 | Have two players try the same encounter | A single winner. A second press cannot award the same cat again. |
 | Buy an item and press the previous confirmation again | One debit and one new item. The old step is stale. |
 | Bid on a test auction and let another player outbid you | The previous bid returns to the first player. The seller cannot cancel a lot with bids. |

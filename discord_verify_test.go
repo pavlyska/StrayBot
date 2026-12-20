@@ -28,7 +28,7 @@ func TestVerifyLiveCommands(t *testing.T) {
 	for _, c := range live {
 		got[c.Name] = len(c.Options) == 0
 	}
-	names := []string{"help", "setup", "stop", "cats", "scout", "top", "guest", "sc"}
+	names := []string{"help", "menu", "setup", "stop", "cats", "scout", "top", "guest", "sc"}
 	for _, c := range extra {
 		names = append(names, c.Name)
 	}

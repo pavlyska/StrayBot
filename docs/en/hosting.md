@@ -21,12 +21,12 @@ Before building, set the owner account in [owner.go](../../internal/game/owner.g
 | Bot | View Channel, Send Messages, Embed Links, Attach Files | Encounters, menus, and PNG attachments |
 | Bot | Create Expressions | Uploading the optional emoji pack with `/sc` |
 | Bot | Use External Emojis | Using the installed pack outside its home server |
-| Member | Manage Server or Administrator | Configure the encounter channel with `/setup` or disable it with `/stop` |
-| Member | Administrator | Run `/sc` on the current server |
+| Member | Administrator | Configure the encounter channel with `/setup` or disable it with `/stop` |
+| Bot owner | `OwnerID` | Run `/sc` on the current server |
 | Configured owner | Discord user ID matches `OwnerID` | Open `/admin` for personal grants and rarity changes |
 
-1. Check for `Stray online` in the logs. Open `/help` and switch sections. Each section should display its own banner.
-2. Run `/setup` in the intended channel. Choose the public language and confirm. Running setup again changes the server’s channel and language. Personal menus use the player’s Discord locale.
+1. Check for `Stray online` in the logs. Open `/menu` and switch sections. Each section should display its own banner.
+2. Open `/setup` as an administrator. Choose a text channel and public encounter language in the same panel, then press Save. Stray checks its permissions in that channel. Personal menus and command descriptions follow the Discord client language, with Russian for Russian clients and English otherwise.
 3. Use `/scout` for an immediate public test. Automatic encounters are scheduled separately. The scheduler checks every 30 seconds and picks a delay of 30–60 minutes after a scheduled encounter.
 4. To test travel, invite the same bot to a second server. Send a cat walking on the first server and have another account call `/guest` on the second.
 
@@ -77,7 +77,7 @@ docker compose -f compose.standalone.yaml logs --tail=100 bot
 | A menu choice expired | Reopen the command. Drafts are single-use and expire after 15 minutes. Check Redis connectivity if fresh choices also fail. |
 | A purchase result could not be displayed | Check `/inventory`, `/profile`, and `/history` before retrying. The database may have committed before the Discord upload failed. |
 | A cat is unavailable | Check its walk timer, active market listing, and `/return` for unclaimed expeditions. |
-| Scheduled encounters stopped | Verify the configured channel still exists and the bot can attach files there. Run `/setup` in the desired channel again. |
+| Scheduled encounters stopped | Verify the configured channel still exists and the bot can attach files there. Select the channel again in `/setup`. |
 | Emoji work on only one server | Check Use External Emojis on the destination server and confirm the original emoji still exist. |
 | The database fails during startup | Verify host reachability and schema permissions. Standalone and existing-services Compose files use different connection settings. |
 

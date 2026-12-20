@@ -2,7 +2,7 @@
 
 [Stray](../../README.md) · [Contents](README.md) · [Русский](../ru/playing.md)
 
-Start with `/help`. Choose a section in the first dropdown and an action in the second. Slash commands work without arguments. When a form asks for a price, enter a whole number of fish. Review the summary before confirming.
+Start with `/menu`. Choose a section in the first dropdown and an action in the second. Slash commands work without arguments. When a form asks for a price, enter a whole number of fish. Review the summary before confirming.
 
 Menus are private to the player. Encounters from `/scout` and `/guest` are visible to the channel. A menu draft expires after 15 minutes without a new step. If an old button stops working, reopen the command and check your balance or inventory before repeating a transaction.
 

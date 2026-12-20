@@ -14,7 +14,7 @@ Each cat has a persistent identity, a personality, and a passport. Stray draws i
 
 ## Your first encounter
 
-1. Open `/help` to browse the game privately. Use `/scout` to start an encounter everyone in the channel can join.
+1. Use `/help` for information and links. Open `/menu` to browse the game privately. Use `/scout` to start an encounter everyone in the channel can join.
 2. Read the clue and choose an item. The encounter lasts three minutes. Each player gets one guess, and the first correct answer wins the cat. The whole server shares a five-minute scouting cooldown.
 3. Open `/cats` to see your new cat, change its outfit, or send it on a one-hour walk. Someone on another server running the same bot can use `/guest` to meet it. The first pet there adds that server to the cat’s passport.
 
@@ -35,7 +35,7 @@ Commands open interactive menus. Pick a cat, choose an item, or enter a price di
 
 | Reference | Contents |
 | --- | --- |
-| [All 51 commands](commands.md) | Find a command by section and check who can run it |
+| [All 52 commands](commands.md) | Find a command by section and check who can run it |
 | [Traits and events](mechanics.md) | Rarity odds, inheritance, hourly events, and expedition bonuses |
 | [Dokploy](dokploy.md) | Choose a Compose file, configure services, and verify a release |
 | [Data and recovery](data.md) | Database tables, visibility, backups, and a restore drill |
@@ -81,7 +81,7 @@ The [standalone stack](../../compose.standalone.yaml) starts the bot, PostgreSQL
 
 ### 3. Check the game channel
 
-Wait for `Stray online` in the logs, then try `/help` and `/scout`. A member with **Manage Server** can run `/setup` in the channel to enable automatic encounters and select their language. Use `/stop` to turn them off.
+Wait for `Stray online`, then try `/help` for links and `/menu` for game controls. A server **Administrator** can run `/setup`, choose the encounter channel and language, and press Save. Use `/stop` to turn automatic encounters off.
 
 Stray registers commands globally for current and future servers. Run **one bot replica** per game. Back up PostgreSQL before upgrading, since Stray applies its [database schema](../../internal/game/schema.sql) at startup.
 
@@ -110,7 +110,7 @@ Stray uses Unicode by default. The repository includes 40 original pixel emoji f
 ![The 40 Stray interface emoji, including a paw, compass, top hat, and aquarium](../../assets/emoji-preview.png)
 
 1. Choose a server with 40 free static emoji slots and give the bot **Create Expressions**.
-2. Run `/sc` as a server administrator. The bot uploads the artwork and sends you a private configuration file. It reuses matching static emoji, so you can run it again after freeing up slots.
+2. Only the bot owner (`OwnerID`) can run `/sc`. If the command is hidden, use **Install emoji** in `/help`. The bot uploads the artwork and sends you a private configuration file. It reuses matching static emoji, so you can run it again after freeing up slots.
 3. Copy the returned lines into [emojis.conf](../../emojis.conf) and restart Stray. For Docker, rebuild the image or mount the file at `/app/emojis.conf` read-only.
 
 The configuration is shared across servers. Grant **Use External Emojis** where the bot needs to display emoji hosted on another server. Leave individual entries empty to keep their Unicode defaults.

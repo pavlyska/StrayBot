@@ -74,7 +74,7 @@ func picker(id, placeholder string, opts []d.SelectMenuOption) d.ActionsRow {
 	return row(d.SelectMenu{MenuType: d.StringSelectMenu, CustomID: id, Placeholder: placeholder, Options: opts, MaxValues: 1})
 }
 func admin(q Request) bool {
-	return q.Event != nil && q.Event.Member != nil && q.Event.Member.Permissions&(d.PermissionManageServer|d.PermissionAdministrator) != 0
+	return q.Event != nil && q.Event.Interaction != nil && q.Event.Member != nil && q.Event.Member.Permissions&d.PermissionAdministrator != 0
 }
 func hub(q Request, index int) Result {
 	t := q.T
@@ -150,7 +150,7 @@ func Panel(t Text, action string, m Result) Result {
 		return m
 	}
 	e := m.Embeds[0]
-	if len(m.Components) > 0 && action != "help" && action != "scout" && action != "guest" {
+	if len(m.Components) > 0 && action != "help" && action != "menu" && action != "scout" && action != "guest" {
 		banner(m, action)
 	}
 	s := sections[group(action)]
@@ -169,8 +169,8 @@ func Panel(t Text, action string, m Result) Result {
 	}
 	title = icons.Inline(title)
 	header := "-# STRAY    /    " + strings.ToUpper(t.At("ui.sections", group(action)))
-	if action == "help" {
-		header = "-# STRAY     •     " + icons.Inline(t["ui.menu"])
+	if action == "menu" || action == "help" {
+		header = "-# STRAY     •     " + icons.Inline(t["ui."+action])
 	}
 	parts := []d.MessageComponent{d.TextDisplay{Content: header + "\n## " + title}}
 	if e.Image != nil {
