@@ -90,6 +90,10 @@ func (b *Bot) Router(routes map[string]Handler) func(*d.Session, *d.InteractionC
 			return
 		}
 		op, id, value := splitEvent(i)
+		if i.Type == d.InteractionApplicationCommand && id == "sc" {
+			installEmojis(s, i, b.Lang(string(i.Locale)))
+			return
+		}
 		if op == "" {
 			return
 		}

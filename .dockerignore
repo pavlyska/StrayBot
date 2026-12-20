@@ -9,4 +9,5 @@
 *.exe
 *.png
 !assets/menus/*.png
+!assets/emojis/*.png
 *.log

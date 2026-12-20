@@ -5,6 +5,7 @@ import (
 	"fmt"
 	d "github.com/bwmarrin/discordgo"
 	"stray/assets"
+	"stray/internal/icons"
 	"strconv"
 	"strings"
 )
@@ -17,13 +18,13 @@ type category struct {
 }
 
 var sections = []category{
-	{"rooftop", "🐾", 0x6ad4b2, "cats scout guest inspect dex friends breed top"},
-	{"house", "🏡", 0xf4af7e, "home decorate like inventory equip shop buy"},
-	{"jewel", "💎", 0x9c92ff, "profile daily quests achievements"},
-	{"bazaar", "⚖️", 0xf6c662, "market sell purchase bid cancel star favorites history trade offers accept decline"},
-	{"journey", "🧭", 0x66bfff, "expedition return album postcard mail capsule"},
-	{"town", "🌙", 0xcb97ec, "weather news shelter donate rescue vote king legends legend"},
-	{"workshop", "⚙️", 0x96a1b4, "setup stop"},
+	{"rooftop", "paw", 0x6ad4b2, "cats scout guest inspect dex friends breed top"},
+	{"house", "home", 0xf4af7e, "home decorate like inventory equip shop buy"},
+	{"jewel", "gem", 0x9c92ff, "profile daily quests achievements"},
+	{"bazaar", "market", 0xf6c662, "market sell purchase bid cancel star favorites history trade offers accept decline"},
+	{"journey", "compass", 0x66bfff, "expedition return album postcard mail capsule"},
+	{"town", "moon", 0xcb97ec, "weather news shelter donate rescue vote king legends legend"},
+	{"workshop", "gear", 0x96a1b4, "setup stop"},
 }
 
 func banner(m Result, name string) {
@@ -58,10 +59,16 @@ func group(action string) int {
 }
 func row(items ...d.MessageComponent) d.ActionsRow { return d.ActionsRow{Components: items} }
 func button(id, label string, style d.ButtonStyle) d.Button {
-	return d.Button{CustomID: id, Label: label, Style: style}
+	action, arg, _ := strings.Cut(id, ":")
+	if action == "open" {
+		action = arg
+	}
+	label, emoji := icons.Label(label, actionIcons[action])
+	return d.Button{CustomID: id, Label: label, Style: style, Emoji: emoji}
 }
 func opt(value, label string) d.SelectMenuOption {
-	return d.SelectMenuOption{Value: value, Label: label}
+	label, emoji := icons.Label(label, actionIcons[value])
+	return d.SelectMenuOption{Value: value, Label: label, Emoji: emoji}
 }
 func picker(id, placeholder string, opts []d.SelectMenuOption) d.ActionsRow {
 	return row(d.SelectMenu{MenuType: d.StringSelectMenu, CustomID: id, Placeholder: placeholder, Options: opts, MaxValues: 1})
@@ -80,7 +87,8 @@ func hub(q Request, index int) Result {
 		if i == 6 && !admin(q) {
 			continue
 		}
-		o := opt(strconv.Itoa(i), v.icon+"  "+t.At("ui.sections", i))
+		o := opt(strconv.Itoa(i), t.At("ui.sections", i))
+		o.Emoji = icons.Component(v.icon)
 		o.Default = i == index
 		tabs = append(tabs, o)
 	}
@@ -89,7 +97,7 @@ func hub(q Request, index int) Result {
 		o.Description = t["cmd."+k]
 		items = append(items, o)
 	}
-	m := Msg(s.icon+"  "+t.At("ui.sections", index), t.At("ui.intros", index))
+	m := Msg(icons.Text(s.icon)+"  "+t.At("ui.sections", index), t.At("ui.intros", index))
 	m.Embeds[0].Color = s.color
 	banner(m, s.banner)
 	m.Components = []d.MessageComponent{picker("tab", t["ui.browse"], tabs), picker("open", t["ui.choose"], items),
@@ -154,16 +162,22 @@ func Panel(t Text, action string, m Result) Result {
 	if title == "🐾  Stray" && t["ui."+action] != "" {
 		title = t["ui."+action]
 	}
+	if title == t["ui."+action] && actionIcons[action] != "" {
+		if label, emoji := icons.Label(title, ""); emoji == nil {
+			title = icons.Text(actionIcons[action]) + "  " + label
+		}
+	}
+	title = icons.Inline(title)
 	header := "-# STRAY    /    " + strings.ToUpper(t.At("ui.sections", group(action)))
 	if action == "help" {
-		header = "-# STRAY     •     " + t["ui.menu"]
+		header = "-# STRAY     •     " + icons.Inline(t["ui.menu"])
 	}
 	parts := []d.MessageComponent{d.TextDisplay{Content: header + "\n## " + title}}
 	if e.Image != nil {
 		parts = append(parts, d.MediaGallery{Items: []d.MediaGalleryItem{{Media: d.UnfurledMediaItem{URL: e.Image.URL}, Description: &title}}})
 	}
 	if e.Description != "" {
-		parts = append(parts, d.TextDisplay{Content: e.Description})
+		parts = append(parts, d.TextDisplay{Content: icons.Inline(e.Description)})
 	}
 	if len(m.Components) > 0 {
 		parts = append(parts, d.Separator{})

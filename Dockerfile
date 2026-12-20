@@ -12,5 +12,6 @@ RUN apk add --no-cache ca-certificates
 WORKDIR /app
 COPY --from=build /stray .
 COPY lang ./lang
+COPY emojis.conf ./
 USER 65532
 ENTRYPOINT ["/app/stray"]

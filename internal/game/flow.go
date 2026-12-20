@@ -8,6 +8,7 @@ import (
 	d "github.com/bwmarrin/discordgo"
 	"github.com/redis/go-redis/v9"
 	"stray/internal/art"
+	"stray/internal/icons"
 	"strconv"
 	"strings"
 	"time"
@@ -165,15 +166,18 @@ func (q Request) choices(f *draft, k string) ([]d.SelectMenuOption, error) {
 				return nil, e
 			}
 			label := fmt.Sprintf("№%d · %s · #%d ⇄ #%d", id, t["ui."+kind], x, y)
+			emoji := icons.Component(actionIcons[kind])
 			if k == "lot" {
-				asset := fmt.Sprintf("🐈 #%d", x)
+				asset := fmt.Sprintf("#%d", x)
+				emoji = icons.Component("paw")
 				if x == 0 {
 					n, _ := strconv.Atoi(to)
-					asset = strings.Split(t.At("pick.item", n-1), " · ")[0]
+					asset, emoji = icons.Label(strings.Split(t.At("pick.item", n-1), " · ")[0], "box")
 				}
 				label = fmt.Sprintf("№%d · %s · %d 🐟", id, asset, y)
 			}
 			o := opt(fmt.Sprint(id), label)
+			o.Emoji = emoji
 			o.Description = t["ui.from"] + " " + from
 			out = append(out, o)
 		}
@@ -203,6 +207,7 @@ func (q Request) choices(f *draft, k string) ([]d.SelectMenuOption, error) {
 			return nil, e
 		}
 		o := opt(fmt.Sprint(c.ID), c.Title(t))
+		o.Emoji = icons.Component("paw")
 		o.Description = t.At("ranks", art.Genes(c.Seed).Rank) + fmt.Sprintf("    ♥ %d", c.Pets)
 		out = append(out, o)
 	}

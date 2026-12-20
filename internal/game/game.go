@@ -14,6 +14,7 @@ import (
 
 	"os"
 	"stray/internal/art"
+	"stray/internal/icons"
 
 	"strings"
 )
@@ -35,6 +36,9 @@ func Load(path string) (Text, error) {
 	b, e := os.ReadFile(path)
 	if e == nil {
 		e = json.Unmarshal(b, &t)
+		for k, v := range t {
+			t[k] = icons.Expand(v)
+		}
 	}
 	return t, e
 }
@@ -81,7 +85,7 @@ func (c Cat) Card(t Text, body string, buttons ...d.MessageComponent) *d.Message
 	return m
 }
 func Btn(label, action string, id int64) d.MessageComponent {
-	return d.Button{Label: label, Style: d.SecondaryButton, CustomID: fmt.Sprintf("%s:%d", action, id)}
+	return button(fmt.Sprintf("%s:%d", action, id), label, d.SecondaryButton)
 }
 func Msg(title, body string, buttons ...d.MessageComponent) *d.MessageSend {
 	m := &d.MessageSend{Embeds: []*d.MessageEmbed{{Title: title, Description: body, Color: 0x84dbc4, Footer: &d.MessageEmbedFooter{Text: "STRAY   /   🐾"}}}, AllowedMentions: &d.MessageAllowedMentions{}}

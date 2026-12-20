@@ -14,6 +14,7 @@ import (
 	"stray/cogs/market"
 	"stray/cogs/travel"
 	"stray/internal/game"
+	"stray/internal/icons"
 	"syscall"
 	"time"
 )
@@ -32,6 +33,7 @@ func env(k string) string {
 }
 func main() {
 	_ = godotenv.Load()
+	must(icons.Load("emojis.conf"))
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	token := env("DISCORD_TOKEN")
@@ -61,7 +63,7 @@ func main() {
 	must(e)
 	b.S.Identify.Intents = d.IntentsGuilds
 	routes := map[string]game.Handler{"setup": hunt.Handle, "stop": hunt.Handle, "scout": hunt.Handle, "try0": hunt.Handle, "try1": hunt.Handle, "try2": hunt.Handle, "help": collection.Handle, "cats": collection.Handle, "cat": collection.Handle, "page": collection.Handle, "hat": collection.Handle, "go": collection.Handle, "top": collection.Top, "guest": travel.Handle, "pet": travel.Handle}
-	names := []string{"help", "setup", "stop", "scout", "cats", "guest", "top"}
+	names := []string{"help", "setup", "stop", "scout", "cats", "guest", "top", "sc"}
 
 	for _, c := range extra {
 		routes[c.Name] = c.Handler
@@ -72,12 +74,16 @@ func main() {
 	defer b.S.Close()
 	dm := false
 	admin := int64(d.PermissionManageServer)
+	administrator := int64(d.PermissionAdministrator)
 	var desired []*d.ApplicationCommand
 	for _, name := range names {
 		cmd := &d.ApplicationCommand{Name: name, Description: b.EN["cmd."+name], DescriptionLocalizations: &map[d.Locale]string{d.Russian: b.RU["cmd."+name]}, DMPermission: &dm}
 
 		if name == "setup" || name == "stop" {
 			cmd.DefaultMemberPermissions = &admin
+		}
+		if name == "sc" {
+			cmd.DefaultMemberPermissions = &administrator
 		}
 		desired = append(desired, cmd)
 	}
