@@ -4,25 +4,39 @@ import (
 	"bytes"
 	"fmt"
 	d "github.com/bwmarrin/discordgo"
-	"stray/internal/art"
+	"stray/assets"
 	"strconv"
 	"strings"
 )
 
 type category struct {
+	banner  string
 	icon    string
 	color   int
 	actions string
 }
 
 var sections = []category{
-	{"🐾", 0x6ad4b2, "cats scout guest inspect dex friends breed top"},
-	{"🏡", 0xf4af7e, "home decorate like inventory equip shop buy"},
-	{"💎", 0x9c92ff, "profile daily quests achievements"},
-	{"⚖️", 0xf6c662, "market sell purchase bid cancel star favorites history trade offers accept decline"},
-	{"🧭", 0x66bfff, "expedition return album postcard mail capsule"},
-	{"🌙", 0xcb97ec, "weather news shelter donate rescue vote king legends legend"},
-	{"⚙️", 0x96a1b4, "setup stop"},
+	{"rooftop", "🐾", 0x6ad4b2, "cats scout guest inspect dex friends breed top"},
+	{"house", "🏡", 0xf4af7e, "home decorate like inventory equip shop buy"},
+	{"jewel", "💎", 0x9c92ff, "profile daily quests achievements"},
+	{"bazaar", "⚖️", 0xf6c662, "market sell purchase bid cancel star favorites history trade offers accept decline"},
+	{"journey", "🧭", 0x66bfff, "expedition return album postcard mail capsule"},
+	{"town", "🌙", 0xcb97ec, "weather news shelter donate rescue vote king legends legend"},
+	{"workshop", "⚙️", 0x96a1b4, "setup stop"},
+}
+
+func banner(m Result, name string) {
+	if len(m.Embeds) == 0 || m.Embeds[0].Image != nil || len(m.Files) != 0 {
+		return
+	}
+	file := name + ".png"
+	data, err := assets.Menus.ReadFile("menus/" + file)
+	if err != nil {
+		return
+	}
+	m.Files = []*d.File{{Name: file, ContentType: "image/png", Reader: bytes.NewReader(data)}}
+	m.Embeds[0].Image = &d.MessageEmbedImage{URL: "attachment://" + file}
 }
 
 func group(action string) int {
@@ -77,12 +91,7 @@ func hub(q Request, index int) Result {
 	}
 	m := Msg(s.icon+"  "+t.At("ui.sections", index), t.At("ui.intros", index))
 	m.Embeds[0].Color = s.color
-	if index == 0 || index == 1 || index == 4 {
-		scene := map[int]int{0: 1, 1: 0, 4: 7}[index]
-		heroes := []art.Sprite{{Seed: 12, Hat: 4}, {Seed: 48, Hat: 6}, {Seed: 327, Hat: 5}}
-		m.Files = []*d.File{{Name: "stray.png", ContentType: "image/png", Reader: bytes.NewReader(art.Scene(464, scene, heroes))}}
-		m.Embeds[0].Image = &d.MessageEmbedImage{URL: "attachment://stray.png"}
-	}
+	banner(m, s.banner)
 	m.Components = []d.MessageComponent{picker("tab", t["ui.browse"], tabs), picker("open", t["ui.choose"], items),
 		row(button("open:cats", t["ui.cats"], d.PrimaryButton), button("open:daily", t["ui.daily"], d.SecondaryButton), button("open:shop", t["ui.shop"], d.SecondaryButton))}
 	return m
@@ -133,6 +142,9 @@ func Panel(t Text, action string, m Result) Result {
 		return m
 	}
 	e := m.Embeds[0]
+	if len(m.Components) > 0 && action != "help" && action != "scout" && action != "guest" {
+		banner(m, action)
+	}
 	s := sections[group(action)]
 	color := e.Color
 	if color == 0x84dbc4 {

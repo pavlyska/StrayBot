@@ -8,4 +8,5 @@
 .git
 *.exe
 *.png
+!assets/menus/*.png
 *.log

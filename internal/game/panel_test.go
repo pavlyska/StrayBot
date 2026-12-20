@@ -8,6 +8,7 @@ import (
 	d "github.com/bwmarrin/discordgo"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
+	"image/png"
 	"os"
 	"strings"
 	"testing"
@@ -61,6 +62,38 @@ func TestPanels(t *testing.T) {
 		}
 	}
 }
+func TestMenuBanners(t *testing.T) {
+	q := uiFixture(t)
+	check := func(m Result, name string) {
+		t.Helper()
+		if len(m.Files) != 1 || m.Files[0].Name != name+".png" {
+			t.Fatalf("missing banner for %s", name)
+		}
+		gallery := m.Components[0].(d.Container).Components[1].(d.MediaGallery)
+		if gallery.Items[0].Media.URL != "attachment://"+m.Files[0].Name {
+			t.Fatal(name)
+		}
+		cfg, err := png.DecodeConfig(m.Files[0].Reader)
+		if err != nil || cfg.Width != 840 || cfg.Height != 460 {
+			t.Fatalf("%s: %v %v", name, cfg, err)
+		}
+	}
+	for i, s := range sections {
+		check(Panel(q.T, "help", hub(q, i)), s.banner)
+		for _, action := range strings.Fields(s.actions) {
+			switch action {
+			case "scout", "guest":
+				continue // Public encounters have their own artwork.
+			}
+			check(Panel(q.T, action, Msg("title", "body", button("id", "ok", d.PrimaryButton))), action)
+		}
+	}
+	card := Cat{Seed: 12}.Card(q.T, "body", button("id", "ok", d.PrimaryButton))
+	if Panel(q.T, "inspect", card).Files[0].Name != "cat.png" {
+		t.Fatal("replaced a player's cat")
+	}
+}
+
 func TestModal(t *testing.T) {
 	q := uiFixture(t)
 	data, e := json.Marshal(modal(q.T, "abc"))
