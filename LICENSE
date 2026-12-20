@@ -1,0 +1,78 @@
+Stray Noncommercial License 1.0
+
+Copyright (c) 2026 Stray contributors
+
+1. Scope
+
+"Work" means the original Stray source code, documentation, translations,
+artwork, and other materials distributed under this license, including
+the original artwork produced by the included generators. "You" means
+the person or organization exercising the permissions below. Each
+contributor grants rights only to the material they have the right to
+license. Third-party dependencies and separately licensed materials
+remain subject to their own terms.
+
+2. Permission
+
+Subject to these conditions, each copyright holder grants you a worldwide,
+non-exclusive, royalty-free license to use, run, study, copy, modify,
+self-host, and redistribute the Work, in source or compiled form, for
+noncommercial purposes only. You may run a free instance for a community
+and share free forks. You may use a paid infrastructure provider at your
+own expense to operate a free, noncommercial instance.
+
+3. No monetization
+
+You may not use the Work or a modified version for commercial advantage
+or monetary compensation, directly or indirectly. In particular, you
+may not:
+
+- Sell, rent, or license copies for a fee, or charge for installation,
+  customization, hosting, support, or operation of the Work.
+- Charge for access to the bot or its features, including through paid
+  server membership, subscriptions, premium roles, or bundled services.
+- Sell virtual currency, items, rewards, boosts, or other in-game benefits
+  for money or anything of real-world value.
+- Use the Work to generate advertising, affiliate, or sponsorship revenue,
+  or solicit or accept donations to fund or reward its operation or
+  distribution.
+
+These restrictions apply even if the original code is modified, renamed,
+or included in a larger product. Ordinary exchanges of in-game resources
+with no real-world value are permitted. Separate written permission from
+the relevant copyright holders is required for uses outside this grant.
+
+4. Bot monitoring sites and directories
+
+You may not submit, list, publish, promote, or arrange for anyone else to
+list a bot based in whole or in part on the Work on any public bot
+monitoring site, bot directory, discovery service, ranking, or voting
+platform without prior written permission from the relevant copyright
+holder(s) of the original Work.
+
+This condition applies to free and paid listings alike, including listings
+for modified, renamed, rebranded, or forked bots. Permission to share
+source code does not grant permission to list a running bot. This condition
+does not restrict private uptime monitoring or logging for your instance.
+
+5. Sharing and changes
+
+When sharing the Work or a modified version, include this license and
+retain all applicable copyright and attribution notices. Clearly mark
+modified versions and describe your changes. Distribute the Work and
+modifications to it under this same license. Do not imply that the
+original contributors endorse your version or service.
+
+6. Termination and reserved rights
+
+Your rights under this license terminate automatically if you violate its
+terms. All rights not expressly granted are reserved. Nothing here limits
+rights you already have under applicable law.
+
+7. Disclaimer
+
+The Work is provided "as is", without warranties of any kind, express or
+implied, including merchantability, fitness for a particular purpose, and
+non-infringement. To the extent permitted by law, the copyright holders
+and contributors are not liable for claims or damages arising from the
+Work or its use.
