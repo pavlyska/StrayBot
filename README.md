@@ -1,6 +1,6 @@
 # Stray 🐾
 
-[![Rate this repo](https://gitwalls.com/s/banner/)](https://gitwalls.com/OWNER/REPO)
+[![Rate this repo](https://gitwalls.com/s/banner/)](https://gitwalls.com/pavlyska/straybot)
 
 [**English documentation**](docs/en/README.md) · [**Документация на русском**](docs/ru/README.md)
 
