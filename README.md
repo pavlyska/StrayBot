@@ -1,5 +1,7 @@
 # Stray 🐾
 
+[![Rate this repo](https://gitwalls.com/s/banner/)](https://gitwalls.com/OWNER/REPO)
+
 [**English documentation**](docs/en/README.md) · [**Документация на русском**](docs/ru/README.md)
 
 Stray is a self-hosted Discord game built with Go, PostgreSQL, and Redis. Follow a clue to adopt a pixel cat, furnish a room, trade with other players, and send your cats to visit other servers.
