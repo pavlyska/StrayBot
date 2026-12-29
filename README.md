@@ -1,4 +1,5 @@
 # Stray 🐾
+[![GitWalls community votes](https://gitwalls.com/badge/pavlyska/StrayBot.svg)](https://gitwalls.com/pavlyska/StrayBot)
 
 [![Rate this repo](https://gitwalls.com/s/banner/)](https://gitwalls.com/pavlyska/straybot)
 
